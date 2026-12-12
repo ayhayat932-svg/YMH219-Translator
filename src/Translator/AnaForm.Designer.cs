@@ -102,6 +102,9 @@ partial class AnaForm
         txtKaynak.ScrollBars = ScrollBars.Vertical;
         txtKaynak.Size = new Size(410, 160);
         txtKaynak.TabIndex = 3;
+        toolTip.SetToolTip(txtKaynak, "Ctrl+Enter ile çevirebilirsiniz");
+        txtKaynak.TextChanged += txtKaynak_TextChanged;
+        txtKaynak.KeyDown += txtKaynak_KeyDown;
         //
         // txtSonuc
         //
@@ -159,6 +162,7 @@ partial class AnaForm
         statusStrip.Location = new Point(0, 528);
         statusStrip.Name = "statusStrip";
         statusStrip.Size = new Size(900, 22);
+        statusStrip.SizingGrip = false;
         //
         // lblDurum
         //
