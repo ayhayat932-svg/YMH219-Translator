@@ -13,6 +13,9 @@ public partial class AnaForm : Form
     private readonly CeviriServisi _ceviriServisi = new();
     private readonly GecmisYoneticisi _gecmis = new();
 
+    /// <summary>Sesli okuma ilk kullanıldığında oluşturulur (konuşma motoru yoksa uygulama yine açılır).</summary>
+    private SesliOkuyucu? _sesliOkuyucu;
+
     /// <summary>Süren bir çeviri isteği varsa onu iptal etmek için kullanılır; yoksa null.</summary>
     private CancellationTokenSource? _iptalKaynagi;
 
@@ -155,6 +158,58 @@ public partial class AnaForm : Form
                 lstAlternatifler.Items.Add(alternatif);
     }
 
+    // ---------------- Kopyalama ve sesli okuma ----------------
+
+    private void btnKopyala_Click(object? sender, EventArgs e)
+    {
+        if (txtSonuc.TextLength == 0)
+        {
+            DurumYaz("Kopyalanacak bir çeviri yok.", hata: true);
+            return;
+        }
+
+        try
+        {
+            Clipboard.SetText(txtSonuc.Text);
+            DurumYaz("Çeviri panoya kopyalandı.");
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            // Pano o an başka bir uygulama tarafından kilitlenmiş olabilir.
+            DurumYaz("Pano şu an kullanılamıyor, lütfen tekrar deneyin.", hata: true);
+        }
+    }
+
+    private void btnSesliOku_Click(object? sender, EventArgs e)
+    {
+        if (txtSonuc.TextLength == 0 || cmbHedefDil.SelectedItem is not Dil hedefDil)
+        {
+            DurumYaz("Sesli okunacak bir çeviri yok.", hata: true);
+            return;
+        }
+
+        try
+        {
+            _sesliOkuyucu ??= new SesliOkuyucu();
+
+            if (_sesliOkuyucu.Oku(txtSonuc.Text, hedefDil))
+            {
+                DurumYaz($"Sesli okunuyor ({hedefDil.Ad})...");
+            }
+            else
+            {
+                UyariGoster(
+                    $"Bilgisayarınızda {hedefDil.Ad} için yüklü bir ses bulunamadı.\n" +
+                    "Windows Ayarlar > Zaman ve dil > Konuşma bölümünden bu dil için ses ekleyebilirsiniz.");
+            }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or PlatformNotSupportedException
+                                       or System.Runtime.InteropServices.COMException)
+        {
+            UyariGoster($"Sesli okuma başlatılamadı: {ex.Message}");
+        }
+    }
+
     // ---------------- Çeviri geçmişi ----------------
 
     private void GecmisListesiniYenile()
@@ -253,6 +308,7 @@ public partial class AnaForm : Form
     {
         _iptalKaynagi?.Cancel();
         _ceviriServisi.Dispose();
+        _sesliOkuyucu?.Dispose();
         base.OnFormClosed(e);
     }
 }

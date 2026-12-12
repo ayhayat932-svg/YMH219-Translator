@@ -44,6 +44,8 @@ partial class AnaForm
         lblDurum = new ToolStripStatusLabel();
         prgIstek = new ToolStripProgressBar();
         toolTip = new ToolTip(components);
+        btnKopyala = new Button();
+        btnSesliOku = new Button();
         grpGecmis = new GroupBox();
         lvGecmis = new ListView();
         colSaat = new ColumnHeader();
@@ -161,9 +163,32 @@ partial class AnaForm
         // lstAlternatifler
         //
         lstAlternatifler.Dock = DockStyle.Fill;
+        lstAlternatifler.HorizontalScrollbar = true;
         lstAlternatifler.IntegralHeight = false;
         lstAlternatifler.Name = "lstAlternatifler";
         lstAlternatifler.TabIndex = 0;
+        //
+        // btnKopyala
+        //
+        btnKopyala.Location = new Point(478, 233);
+        btnKopyala.Name = "btnKopyala";
+        btnKopyala.Size = new Size(110, 32);
+        btnKopyala.TabIndex = 7;
+        btnKopyala.Text = "📋 Kopyala";
+        toolTip.SetToolTip(btnKopyala, "Çeviriyi panoya kopyala");
+        btnKopyala.UseVisualStyleBackColor = true;
+        btnKopyala.Click += btnKopyala_Click;
+        //
+        // btnSesliOku
+        //
+        btnSesliOku.Location = new Point(594, 233);
+        btnSesliOku.Name = "btnSesliOku";
+        btnSesliOku.Size = new Size(110, 32);
+        btnSesliOku.TabIndex = 8;
+        btnSesliOku.Text = "🔊 Sesli Oku";
+        toolTip.SetToolTip(btnSesliOku, "Çeviriyi hedef dilin sesiyle oku");
+        btnSesliOku.UseVisualStyleBackColor = true;
+        btnSesliOku.Click += btnSesliOku_Click;
         //
         // grpGecmis
         //
@@ -268,6 +293,8 @@ partial class AnaForm
         Controls.Add(txtSonuc);
         Controls.Add(lblKarakter);
         Controls.Add(btnCevir);
+        Controls.Add(btnKopyala);
+        Controls.Add(btnSesliOku);
         Controls.Add(grpGecmis);
         Controls.Add(grpSozluk);
         Controls.Add(statusStrip);
@@ -301,6 +328,8 @@ partial class AnaForm
     private ToolStripStatusLabel lblDurum;
     private ToolStripProgressBar prgIstek;
     private ToolTip toolTip;
+    private Button btnKopyala;
+    private Button btnSesliOku;
     private GroupBox grpGecmis;
     private ListView lvGecmis;
     private ColumnHeader colSaat;
