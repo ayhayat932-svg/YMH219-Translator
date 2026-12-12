@@ -44,6 +44,15 @@ partial class AnaForm
         lblDurum = new ToolStripStatusLabel();
         prgIstek = new ToolStripProgressBar();
         toolTip = new ToolTip(components);
+        grpGecmis = new GroupBox();
+        lvGecmis = new ListView();
+        colSaat = new ColumnHeader();
+        colDiller = new ColumnHeader();
+        colMetin = new ColumnHeader();
+        colCeviri = new ColumnHeader();
+        btnGecmisKaydet = new Button();
+        btnGecmisTemizle = new Button();
+        grpGecmis.SuspendLayout();
         grpSozluk.SuspendLayout();
         statusStrip.SuspendLayout();
         SuspendLayout();
@@ -156,6 +165,72 @@ partial class AnaForm
         lstAlternatifler.Name = "lstAlternatifler";
         lstAlternatifler.TabIndex = 0;
         //
+        // grpGecmis
+        //
+        grpGecmis.Controls.Add(lvGecmis);
+        grpGecmis.Controls.Add(btnGecmisKaydet);
+        grpGecmis.Controls.Add(btnGecmisTemizle);
+        grpGecmis.Location = new Point(12, 275);
+        grpGecmis.Name = "grpGecmis";
+        grpGecmis.Size = new Size(576, 240);
+        grpGecmis.TabIndex = 8;
+        grpGecmis.TabStop = false;
+        grpGecmis.Text = "Çeviri geçmişi (yeniden yüklemek için çift tıklayın)";
+        //
+        // lvGecmis
+        //
+        lvGecmis.Columns.AddRange(new ColumnHeader[] { colSaat, colDiller, colMetin, colCeviri });
+        lvGecmis.FullRowSelect = true;
+        lvGecmis.GridLines = true;
+        lvGecmis.Location = new Point(10, 22);
+        lvGecmis.MultiSelect = false;
+        lvGecmis.Name = "lvGecmis";
+        lvGecmis.Size = new Size(556, 172);
+        lvGecmis.TabIndex = 0;
+        lvGecmis.UseCompatibleStateImageBehavior = false;
+        lvGecmis.View = View.Details;
+        lvGecmis.DoubleClick += lvGecmis_DoubleClick;
+        //
+        // colSaat
+        //
+        colSaat.Text = "Saat";
+        colSaat.Width = 65;
+        //
+        // colDiller
+        //
+        colDiller.Text = "Diller";
+        colDiller.Width = 70;
+        //
+        // colMetin
+        //
+        colMetin.Text = "Metin";
+        colMetin.Width = 205;
+        //
+        // colCeviri
+        //
+        colCeviri.Text = "Çeviri";
+        colCeviri.Width = 205;
+        //
+        // btnGecmisKaydet
+        //
+        btnGecmisKaydet.Location = new Point(10, 200);
+        btnGecmisKaydet.Name = "btnGecmisKaydet";
+        btnGecmisKaydet.Size = new Size(140, 30);
+        btnGecmisKaydet.TabIndex = 1;
+        btnGecmisKaydet.Text = "Dosyaya Kaydet...";
+        btnGecmisKaydet.UseVisualStyleBackColor = true;
+        btnGecmisKaydet.Click += btnGecmisKaydet_Click;
+        //
+        // btnGecmisTemizle
+        //
+        btnGecmisTemizle.Location = new Point(156, 200);
+        btnGecmisTemizle.Name = "btnGecmisTemizle";
+        btnGecmisTemizle.Size = new Size(100, 30);
+        btnGecmisTemizle.TabIndex = 2;
+        btnGecmisTemizle.Text = "Temizle";
+        btnGecmisTemizle.UseVisualStyleBackColor = true;
+        btnGecmisTemizle.Click += btnGecmisTemizle_Click;
+        //
         // statusStrip
         //
         statusStrip.Items.AddRange(new ToolStripItem[] { lblDurum, prgIstek });
@@ -193,6 +268,7 @@ partial class AnaForm
         Controls.Add(txtSonuc);
         Controls.Add(lblKarakter);
         Controls.Add(btnCevir);
+        Controls.Add(grpGecmis);
         Controls.Add(grpSozluk);
         Controls.Add(statusStrip);
         FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -200,6 +276,7 @@ partial class AnaForm
         Name = "AnaForm";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Çok Dilli Sözlük ve Çeviri";
+        grpGecmis.ResumeLayout(false);
         grpSozluk.ResumeLayout(false);
         statusStrip.ResumeLayout(false);
         statusStrip.PerformLayout();
@@ -224,4 +301,12 @@ partial class AnaForm
     private ToolStripStatusLabel lblDurum;
     private ToolStripProgressBar prgIstek;
     private ToolTip toolTip;
+    private GroupBox grpGecmis;
+    private ListView lvGecmis;
+    private ColumnHeader colSaat;
+    private ColumnHeader colDiller;
+    private ColumnHeader colMetin;
+    private ColumnHeader colCeviri;
+    private Button btnGecmisKaydet;
+    private Button btnGecmisTemizle;
 }

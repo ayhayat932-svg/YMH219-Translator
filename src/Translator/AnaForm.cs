@@ -11,6 +11,7 @@ namespace Translator;
 public partial class AnaForm : Form
 {
     private readonly CeviriServisi _ceviriServisi = new();
+    private readonly GecmisYoneticisi _gecmis = new();
 
     /// <summary>Süren bir çeviri isteği varsa onu iptal etmek için kullanılır; yoksa null.</summary>
     private CancellationTokenSource? _iptalKaynagi;
@@ -21,6 +22,9 @@ public partial class AnaForm : Form
         txtKaynak.MaxLength = CeviriServisi.MaksimumKarakter;
         DilleriYukle();
         KarakterSayaciniGuncelle();
+
+        _gecmis.Degisti += (_, _) => GecmisListesiniYenile();
+        GecmisListesiniYenile();
     }
 
     private void DilleriYukle()
@@ -82,6 +86,7 @@ public partial class AnaForm : Form
             // await sayesinde istek sürerken arayüz iş parçacığı serbest kalır; pencere donmaz.
             CeviriSonucu sonuc = await _ceviriServisi.CevirAsync(txtKaynak.Text, kaynakDil, hedefDil, _iptalKaynagi.Token);
             SonucuGoster(sonuc);
+            _gecmis.Ekle(sonuc);
             DurumYaz($"Çeviri tamamlandı ({kaynakDil.Ad} → {hedefDil.Ad}).");
         }
         catch (OperationCanceledException)
@@ -149,6 +154,78 @@ public partial class AnaForm : Form
             foreach (string alternatif in sonuc.Alternatifler)
                 lstAlternatifler.Items.Add(alternatif);
     }
+
+    // ---------------- Çeviri geçmişi ----------------
+
+    private void GecmisListesiniYenile()
+    {
+        lvGecmis.BeginUpdate();
+        lvGecmis.Items.Clear();
+        foreach (CeviriSonucu kayit in _gecmis.Kayitlar)
+        {
+            var satir = new ListViewItem(kayit.Zaman.ToString("HH:mm:ss"));
+            satir.SubItems.Add($"{kayit.KaynakDil.Kod} → {kayit.HedefDil.Kod}");
+            satir.SubItems.Add(kayit.KaynakMetin);
+            satir.SubItems.Add(kayit.CevrilenMetin);
+            satir.Tag = kayit;
+            lvGecmis.Items.Add(satir);
+        }
+        lvGecmis.EndUpdate();
+
+        bool kayitVar = _gecmis.Kayitlar.Count > 0;
+        btnGecmisKaydet.Enabled = btnGecmisTemizle.Enabled = kayitVar;
+    }
+
+    /// <summary>Geçmişteki bir kayda çift tıklanınca o çeviriyi tekrar ekrana getirir (istek atmadan).</summary>
+    private void lvGecmis_DoubleClick(object? sender, EventArgs e)
+    {
+        if (_iptalKaynagi is not null || lvGecmis.SelectedItems.Count == 0 ||
+            lvGecmis.SelectedItems[0].Tag is not CeviriSonucu kayit)
+            return;
+
+        cmbKaynakDil.SelectedItem = kayit.KaynakDil;
+        cmbHedefDil.SelectedItem = kayit.HedefDil;
+        txtKaynak.Text = kayit.KaynakMetin;
+        SonucuGoster(kayit);
+        DurumYaz("Geçmişteki çeviri yüklendi.");
+    }
+
+    private async void btnGecmisKaydet_Click(object? sender, EventArgs e)
+    {
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Çeviri geçmişini kaydet",
+            Filter = "Metin dosyası (*.txt)|*.txt|JSON dosyası (*.json)|*.json",
+            FileName = $"ceviri-gecmisi-{DateTime.Now:yyyyMMdd-HHmm}",
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        try
+        {
+            await _gecmis.DosyayaKaydetAsync(dialog.FileName);
+            DurumYaz($"Geçmiş kaydedildi: {dialog.FileName}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            DurumYaz("Geçmiş kaydedilemedi.", hata: true);
+            MessageBox.Show(this, $"Dosya kaydedilemedi:\n{ex.Message}", "Kaydetme hatası",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void btnGecmisTemizle_Click(object? sender, EventArgs e)
+    {
+        var cevap = MessageBox.Show(this, "Tüm çeviri geçmişi silinsin mi?", "Geçmişi temizle",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (cevap == DialogResult.Yes)
+        {
+            _gecmis.Temizle();
+            DurumYaz("Geçmiş temizlendi.");
+        }
+    }
+
+    // ---------------- Yardımcılar ----------------
 
     private void IstekDurumunuAyarla(bool suruyor)
     {
